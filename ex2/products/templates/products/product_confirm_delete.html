@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+
+{% block title %}Supprimer un produit{% endblock %}
+
+{% block content %}
+    <h2>Confirmer la suppression</h2>
+    
+    <!-- L'objet est automatiquement passé au template sous le nom de ton modèle (product) ou "object" -->
+    <p>Êtes-vous sûr de vouloir supprimer le produit <strong>{{ product.name }}</strong> ? Cette action est irréversible.</p>
+    
+    <form method="post" style="margin-top: 20px;">
+        {% csrf_token %}
+        <!-- On utilise la classe btn-danger qu'on a préparée dans le base.html pour un bouton rouge -->
+        <button type="submit" class="btn btn-danger">Oui, supprimer</button>
+        
+        <!-- Le bouton annuler ramène simplement à la liste -->
+        <a href="{% url 'products:product-list' %}" style="margin-left: 15px;">Annuler</a>
+    </form>
+{% endblock %}

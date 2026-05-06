@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+
+{% block title %}Liste des factures{% endblock %}
+
+{% block content %}
+    <h2>Nos Factures</h2>
+    <a href="{% url 'invoices:invoice-create' %}" class="btn" style="margin-bottom: 15px;">+ Créer une facture</a>
+
+    <table>
+        <tr>
+            <th>Numéro</th>
+            <th>Date de création</th>
+            <th>Actions</th>
+        </tr>
+        {% for invoice in invoices %}
+        <tr>
+            <td>Facture #{{ invoice.id }}</td>
+            <td>{{ invoice.created_at|date:"d/m/Y H:i" }}</td>
+            <td>
+                <a href="{% url 'invoices:invoice-detail' invoice.id %}">Voir le détail</a>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    {% include 'components/pagination.html' %}
+
+{% endblock %}

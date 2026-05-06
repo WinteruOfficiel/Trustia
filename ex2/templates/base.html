@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Test Trustia{% endblock %}</title>
+    
+</head>
+<body>
+
+    <header>
+        <h1>Gestion Trustia</h1>
+        <nav>
+            <a href="{% url 'products:product-list' %}">📦 Produits</a>
+            <a href="{% url 'invoices:invoice-list' %}">📄 Factures</a>
+        </nav>
+    </header>
+
+    <div class="container">
+        {% block content %}
+        {% endblock %}
+    </div>
+
+</body>
+</html>

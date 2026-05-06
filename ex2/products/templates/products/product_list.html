@@ -1,0 +1,32 @@
+{% extends 'base.html' %} <!-- On hérite du squelette -->
+
+{% block title %}Liste des produits{% endblock %}
+
+{% block content %}
+    <h2>Nos Produits</h2>
+    <a href="{% url 'products:product-create' %}" class="btn" style="margin-bottom: 15px;">+ Ajouter un produit</a>
+
+    <table>
+        <tr>
+            <th>id</th>
+            <th>Nom</th>
+            <th>Prix</th>
+            <th>Péremption</th>
+            <th>Actions</th>
+        </tr>
+        {% for product in products %}
+        <tr>
+            <td>{{ product.id }}</td>
+            <td>{{ product.name }}</td>
+            <td>{{ product.price }} €</td>
+            <td>{{ product.expiration_date|date:"d/m/Y" }}</td>
+            <td>
+                <a href="{% url 'products:product-update' product.id %}">Modifier</a> |
+                <a href="{% url 'products:product-delete' product.id %}" style="color: red;">Supprimer</a>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    {% include 'components/pagination.html' %}
+{% endblock %}
