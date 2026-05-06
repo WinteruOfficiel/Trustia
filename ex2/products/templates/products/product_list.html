@@ -1,32 +1,232 @@
-{% extends 'base.html' %} <!-- On hérite du squelette -->
+{% extends 'base.html' %}
 
 {% block title %}Liste des produits{% endblock %}
 
 {% block content %}
-    <h2>Nos Produits</h2>
-    <a href="{% url 'products:product-create' %}" class="btn" style="margin-bottom: 15px;">+ Ajouter un produit</a>
+    <div class="space-y-6">
+        <section class="flex flex-col gap-4 rounded-3xl bg-gradient-to-r from-indigo-600 via-indigo-500 to-sky-500 px-6 py-8 text-white shadow-xl shadow-indigo-100 lg:flex-row lg:items-end lg:justify-between lg:px-8">
+            <div class="max-w-2xl">
+                <p class="text-sm font-semibold uppercase tracking-[0.2em] text-indigo-100">Catalogue produits</p>
+                <h2 class="mt-2 text-3xl font-bold tracking-tight lg:text-4xl">Nos Produits</h2>
+                <p class="mt-3 text-sm leading-6 text-indigo-100 lg:text-base">
+                    Suivez vos produits depuis une interface claire, structurée et rapide à utiliser.
+                </p>
+            </div>
 
-    <table>
-        <tr>
-            <th>id</th>
-            <th>Nom</th>
-            <th>Prix</th>
-            <th>Péremption</th>
-            <th>Actions</th>
-        </tr>
-        {% for product in products %}
-        <tr>
-            <td>{{ product.id }}</td>
-            <td>{{ product.name }}</td>
-            <td>{{ product.price }} €</td>
-            <td>{{ product.expiration_date|date:"d/m/Y" }}</td>
-            <td>
-                <a href="{% url 'products:product-update' product.id %}">Modifier</a> |
-                <a href="{% url 'products:product-delete' product.id %}" style="color: red;">Supprimer</a>
-            </td>
-        </tr>
-        {% endfor %}
-    </table>
+            <button
+                type="button"
+                class="inline-flex items-center justify-center rounded-full bg-white px-5 py-3 text-sm font-semibold text-indigo-700 shadow-lg shadow-indigo-900/10 transition hover:-translate-y-0.5 hover:bg-indigo-50"
+                onclick="openCreateProductModal()"
+            >
+                + Ajouter un produit
+            </button>
+        </section>
 
-    {% include 'components/pagination.html' %}
+        <section class="overflow-hidden rounded-3xl bg-white shadow-xl shadow-slate-200/70 ring-1 ring-slate-200">
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-slate-200">
+                    <thead class="bg-slate-50">
+                        <tr>
+                            <th class="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">ID</th>
+                            <th class="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">Nom</th>
+                            <th class="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">Prix</th>
+                            <th class="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">Péremption</th>
+                            <th class="px-6 py-4 text-right text-xs font-semibold uppercase tracking-wider text-slate-500">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 bg-white">
+                        {% for product in products %}
+                        <tr class="transition hover:bg-slate-50/80">
+                            <td class="whitespace-nowrap px-6 py-4 text-sm font-medium text-slate-500">#{{ product.id }}</td>
+                            <td class="whitespace-nowrap px-6 py-4 text-sm font-semibold text-slate-900">{{ product.name }}</td>
+                            <td class="whitespace-nowrap px-6 py-4 text-sm text-slate-700">{{ product.price }} €</td>
+                            <td class="whitespace-nowrap px-6 py-4 text-sm text-slate-700">{{ product.expiration_date|date:"d/m/Y" }}</td>
+                            <td class="whitespace-nowrap px-6 py-4 text-right text-sm">
+                                <div class="inline-flex items-center gap-2">
+                                    <button
+                                        type="button"
+                                        class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-amber-50 text-amber-700 transition hover:bg-amber-100"
+                                        aria-label="Modifier {{ product.name }}"
+                                        data-update-url="{% url 'products:product-update' product.id %}"
+                                        data-product-name="{{ product.name }}"
+                                        data-product-price="{{ product.price }}"
+                                        data-product-expiration="{{ product.expiration_date|date:'Y-m-d' }}"
+                                        onclick="openEditProductModal(this)"
+                                    >
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="h-5 w-5" aria-hidden="true">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487a2.1 2.1 0 0 1 2.971 2.97L8.5 18.79 4 20l1.21-4.5 11.652-11.013z" />
+                                        </svg>
+                                    </button>
+                                    <button
+                                        type="button"
+                                        class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-rose-50 text-rose-700 transition hover:bg-rose-100"
+                                        aria-label="Supprimer {{ product.name }}"
+                                        data-delete-url="{% url 'products:product-delete' product.id %}"
+                                        data-product-name="{{ product.name }}"
+                                        onclick="openDeleteProductModal(this)"
+                                    >
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="h-5 w-5" aria-hidden="true">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+                                        </svg>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="px-6 py-16 text-center text-sm text-slate-500">
+                                Aucun produit enregistré pour le moment.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        {% include 'components/pagination.html' %}
+    </div>
+
+    <div id="product-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 px-4 py-6 backdrop-blur-sm" onclick="handleOverlayClose(event, 'product-modal')">
+        <div class="w-full max-w-2xl rounded-3xl bg-white shadow-2xl shadow-slate-900/20" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between border-b border-slate-200 px-6 py-5">
+                <div>
+                    <p class="text-sm font-semibold uppercase tracking-[0.18em] text-indigo-600">Produit</p>
+                    <h3 id="product-modal-title" class="text-2xl font-bold text-slate-900">Ajouter un produit</h3>
+                </div>
+                <button type="button" class="rounded-full p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600" aria-label="Fermer" onclick="closeProductModal()">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="h-6 w-6" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 6l12 12M6 18 18 6" />
+                    </svg>
+                </button>
+            </div>
+
+            <form id="product-form" method="post" class="space-y-6 px-6 py-6">
+                {% csrf_token %}
+                <input type="hidden" name="_modal_mode" value="">
+                <div class="grid gap-5">
+                    {% for field in product_form %}
+                        <div>
+                            <label for="{{ field.id_for_label }}" class="block text-sm font-semibold text-slate-700">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.help_text %}
+                                <p class="mt-2 text-sm text-slate-500">{{ field.help_text }}</p>
+                            {% endif %}
+                            {% for error in field.errors %}
+                                <p class="mt-2 text-sm font-medium text-rose-600">{{ error }}</p>
+                            {% endfor %}
+                        </div>
+                    {% endfor %}
+                </div>
+
+                {% if product_form.non_field_errors %}
+                    <div class="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+                        {{ product_form.non_field_errors }}
+                    </div>
+                {% endif %}
+
+                <div class="flex items-center justify-end gap-3 border-t border-slate-200 pt-5">
+                    <button type="button" class="rounded-full border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50" onclick="closeProductModal()">Annuler</button>
+                    <button type="submit" class="inline-flex items-center rounded-full bg-indigo-600 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-indigo-600/20 transition hover:bg-indigo-500">Sauvegarder</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="delete-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 px-4 py-6 backdrop-blur-sm" onclick="handleOverlayClose(event, 'delete-modal')">
+        <div class="w-full max-w-lg rounded-3xl bg-white shadow-2xl shadow-slate-900/20" onclick="event.stopPropagation()">
+            <div class="flex items-start justify-between border-b border-slate-200 px-6 py-5">
+                <div>
+                    <p class="text-sm font-semibold uppercase tracking-[0.18em] text-rose-600">Suppression</p>
+                    <h3 class="text-2xl font-bold text-slate-900">Confirmer la suppression</h3>
+                </div>
+                <button type="button" class="rounded-full p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600" aria-label="Fermer" onclick="closeDeleteProductModal()">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="h-6 w-6" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 6l12 12M6 18 18 6" />
+                    </svg>
+                </button>
+            </div>
+
+            <div class="px-6 py-6">
+                <p class="text-sm leading-6 text-slate-600">
+                    Êtes-vous sûr de vouloir supprimer le produit <strong id="delete-product-name" class="text-slate-900"></strong> ? Cette action est irréversible.
+                </p>
+
+                <form id="delete-product-form" method="post" class="mt-6 flex items-center justify-end gap-3">
+                    {% csrf_token %}
+                    <button type="button" class="rounded-full border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50" onclick="closeDeleteProductModal()">Annuler</button>
+                    <button type="submit" class="inline-flex items-center rounded-full bg-rose-600 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-rose-600/20 transition hover:bg-rose-500">Supprimer</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const productModal = document.getElementById('product-modal');
+        const deleteModal = document.getElementById('delete-modal');
+        const productForm = document.getElementById('product-form');
+        const deleteProductForm = document.getElementById('delete-product-form');
+        const productModalTitle = document.getElementById('product-modal-title');
+        const deleteProductName = document.getElementById('delete-product-name');
+
+        const productNameField = productForm.querySelector('[name="name"]');
+        const productPriceField = productForm.querySelector('[name="price"]');
+        const productExpirationField = productForm.querySelector('[name="expiration_date"]');
+
+        function openProductModal() {
+            productModal.classList.remove('hidden');
+            productModal.classList.add('flex');
+        }
+
+        function closeProductModal() {
+            productModal.classList.add('hidden');
+            productModal.classList.remove('flex');
+        }
+
+        function openCreateProductModal() {
+            productModalTitle.textContent = 'Ajouter un produit';
+            productForm.action = '{% url "products:product-create" %}';
+            productForm.reset();
+            openProductModal();
+        }
+
+        function openEditProductModal(button) {
+            productModalTitle.textContent = 'Modifier le produit';
+            productForm.action = button.dataset.updateUrl;
+            productNameField.value = button.dataset.productName;
+            productPriceField.value = button.dataset.productPrice;
+            productExpirationField.value = button.dataset.productExpiration;
+            openProductModal();
+        }
+
+        function openDeleteProductModal(button) {
+            deleteProductForm.action = button.dataset.deleteUrl;
+            deleteProductName.textContent = button.dataset.productName;
+            deleteModal.classList.remove('hidden');
+            deleteModal.classList.add('flex');
+        }
+
+        function closeDeleteProductModal() {
+            deleteModal.classList.add('hidden');
+            deleteModal.classList.remove('flex');
+        }
+
+        function handleOverlayClose(event, modalId) {
+            if (event.target.id === modalId) {
+                if (modalId === 'product-modal') {
+                    closeProductModal();
+                }
+                if (modalId === 'delete-modal') {
+                    closeDeleteProductModal();
+                }
+            }
+        }
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape') {
+                closeProductModal();
+                closeDeleteProductModal();
+            }
+        });
+    </script>
 {% endblock %}

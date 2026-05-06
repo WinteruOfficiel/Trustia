@@ -1,4 +1,4 @@
-from django.urls import reverse_lazy
+from django.urls import reverse, reverse_lazy
 from django.views.generic import CreateView, ListView, DetailView
 from django.shortcuts import redirect
 from decimal import Decimal
@@ -12,6 +12,11 @@ class InvoiceListView(ListView):
     template_name = 'invoices/invoice_list.html'
     context_object_name = 'invoices'
     paginate_by = 10
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['items'] = InvoiceItemFormSet(prefix='items')
+        return context
 
 class InvoiceDetailView(DetailView):
     model = Invoice
@@ -41,9 +46,9 @@ class InvoiceCreateView(CreateView):
     def get_context_data(self, **kwargs):
         data = super().get_context_data(**kwargs)
         if self.request.POST:
-            data['items'] = InvoiceItemFormSet(self.request.POST)
+            data['items'] = InvoiceItemFormSet(self.request.POST, prefix='items')
         else:
-            data['items'] = InvoiceItemFormSet()
+            data['items'] = InvoiceItemFormSet(prefix='items')
         return data
 
     def form_valid(self, form):
@@ -54,6 +59,6 @@ class InvoiceCreateView(CreateView):
             self.object = form.save()
             items.instance = self.object
             items.save()
-            return redirect(self.success_url)
+            return redirect(reverse('invoices:invoice-detail', args=[self.object.pk]))
         else:
             return self.render_to_response(self.get_context_data(form=form))

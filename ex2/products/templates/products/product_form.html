@@ -3,12 +3,27 @@
 {% block title %}Créer / Modifier un produit{% endblock %}
 
 {% block content %}
-    <h2>Ajouter / Modifier un produit</h2>
-    
-    <form method="post" style="margin-top: 20px;">
-        {% csrf_token %}
-        {{ form.as_p }}
-        <button type="submit" class="btn">Sauvegarder</button>
-        <a href="{% url 'products:product-list' %}" style="margin-left: 10px;">Annuler</a>
-    </form>
+    <div class="mx-auto max-w-2xl rounded-3xl bg-white p-8 shadow-xl shadow-slate-200/70 ring-1 ring-slate-200">
+        <p class="text-sm font-semibold uppercase tracking-[0.18em] text-indigo-600">Produit</p>
+        <h2 class="mt-2 text-3xl font-bold text-slate-900">Ajouter / Modifier un produit</h2>
+        <p class="mt-2 text-sm text-slate-500">Cette page reste disponible en secours, même si l'édition se fait désormais dans une modale.</p>
+
+        <form method="post" class="mt-8 space-y-6">
+            {% csrf_token %}
+            {% for field in form %}
+                <div>
+                    <label for="{{ field.id_for_label }}" class="block text-sm font-semibold text-slate-700">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.errors %}
+                        <div class="mt-2 text-sm font-medium text-rose-600">{{ field.errors }}</div>
+                    {% endif %}
+                </div>
+            {% endfor %}
+
+            <div class="flex items-center justify-end gap-3 border-t border-slate-200 pt-6">
+                <a href="{% url 'products:product-list' %}" class="rounded-full border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">Annuler</a>
+                <button type="submit" class="inline-flex items-center rounded-full bg-indigo-600 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-indigo-600/20 transition hover:bg-indigo-500">Sauvegarder</button>
+            </div>
+        </form>
+    </div>
 {% endblock %}

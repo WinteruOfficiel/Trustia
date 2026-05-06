@@ -3,32 +3,60 @@
 {% block title %}Facture #{{ invoice.id }}{% endblock %}
 
 {% block content %}
-    <h2>Détail de la Facture #{{ invoice.id }}</h2>
-    <p>Éditée le : {{ invoice.created_at|date:"d/m/Y H:i" }}</p>
+    <div class="space-y-6">
+        <section class="rounded-3xl bg-white p-8 shadow-xl shadow-slate-200/70 ring-1 ring-slate-200">
+            <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+                <div>
+                    <p class="text-sm font-semibold uppercase tracking-[0.18em] text-indigo-600">Facture</p>
+                    <h2 class="mt-2 text-3xl font-bold text-slate-900">Facture #{{ invoice.id }}</h2>
+                    <p class="mt-2 text-sm text-slate-500">Éditée le : {{ invoice.created_at|date:"d/m/Y H:i" }}</p>
+                </div>
 
-    <h3>Produits facturés</h3>
-    <table>
-        <tr>
-            <th>Produit</th>
-            <th>Prix unitaire</th>
-            <th>Quantité</th>
-            <th>Sous-total</th>
-        </tr>
-        {% for item in invoice.items.all %}
-        <tr>
-            <td>{{ item.product.name }}</td>
-            <td>{{ item.product.price }} €</td>
-            <td>{{ item.quantity }}</td>
-            <td>{% widthratio item.product.price 1 item.quantity %} €</td> 
-        </tr>
-        {% endfor %}
-    </table>
+                <a href="{% url 'invoices:invoice-list' %}" class="inline-flex items-center justify-center rounded-full border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">Retour aux factures</a>
+            </div>
+        </section>
 
-    <div style="margin-top: 20px; padding: 15px; background: #eee; border-radius: 5px;">
-        <p><strong>Nombre total de produits :</strong> {{ total_items }}</p>
-        <p><strong>Total à payer :</strong> {{ total_price|floatformat:2 }} €</p>
+        <section class="overflow-hidden rounded-3xl bg-white shadow-xl shadow-slate-200/70 ring-1 ring-slate-200">
+            <div class="border-b border-slate-200 px-6 py-5">
+                <h3 class="text-lg font-semibold text-slate-900">Produits facturés</h3>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-slate-200">
+                    <thead class="bg-slate-50">
+                        <tr>
+                            <th class="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">Produit</th>
+                            <th class="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">Prix unitaire</th>
+                            <th class="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">Quantité</th>
+                            <th class="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">Sous-total</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 bg-white">
+                        {% for item in invoice.items.all %}
+                        <tr class="transition hover:bg-slate-50/80">
+                            <td class="px-6 py-4 text-sm font-semibold text-slate-900">{{ item.product.name }}</td>
+                            <td class="px-6 py-4 text-sm text-slate-600">{{ item.product.price }} €</td>
+                            <td class="px-6 py-4 text-sm text-slate-600">{{ item.quantity }}</td>
+                            <td class="px-6 py-4 text-sm font-medium text-slate-900">{% widthratio item.product.price 1 item.quantity %} €</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="px-6 py-16 text-center text-sm text-slate-500">Aucune ligne de facture.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="grid gap-4 md:grid-cols-2">
+            <div class="rounded-3xl bg-white p-6 shadow-xl shadow-slate-200/70 ring-1 ring-slate-200">
+                <p class="text-sm font-semibold uppercase tracking-[0.18em] text-slate-500">Résumé</p>
+                <div class="mt-4 space-y-2 text-sm text-slate-600">
+                    <p><strong class="text-slate-900">Nombre total de produits :</strong> {{ total_items }}</p>
+                    <p><strong class="text-slate-900">Total à payer :</strong> {{ total_price|floatformat:2 }} €</p>
+                </div>
+            </div>
+        </section>
     </div>
-
-    <br>
-    <a href="{% url 'invoices:invoice-list' %}">Retour aux factures</a>
 {% endblock %}

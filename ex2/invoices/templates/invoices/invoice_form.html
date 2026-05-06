@@ -1,23 +1,160 @@
 {% extends 'base.html' %}
 
-{% block title %}Créer une facture{% endblock %}
+{% block title %}Nouvelle facture{% endblock %}
 
 {% block content %}
-    <h2>Nouvelle Facture</h2>
-    
-    <form method="post" style="margin-top: 20px;">
-        {% csrf_token %}
-        
-        <h3>Ajouter des produits :</h3>
-        {{ items.management_form }}
-        
-        {% for form in items %}
-            <div style="border: 1px solid #ccc; padding: 10px; margin-bottom: 10px; border-radius: 4px;">
-                {{ form.as_p }}
-            </div>
-        {% endfor %}
+    <div class="mx-auto max-w-5xl rounded-3xl bg-white p-8 shadow-xl shadow-slate-200/70 ring-1 ring-slate-200">
+        <p class="text-sm font-semibold uppercase tracking-[0.18em] text-indigo-600">Facture</p>
+        <h2 class="mt-2 text-3xl font-bold text-slate-900">Nouvelle facture</h2>
 
-        <button type="submit" class="btn">Générer la facture</button>
-        <a href="{% url 'invoices:invoice-list' %}" style="margin-left: 10px;">Annuler</a>
-    </form>
+        <form method="post" class="mt-8 space-y-6" id="invoice-form">
+            {% csrf_token %}
+
+            <div class="flex items-center justify-between rounded-2xl bg-slate-50 px-5 py-4">
+                <p class="text-sm text-slate-600">Ajoutez les produits à facturer ci-dessous.</p>
+                <button type="button" class="inline-flex items-center rounded-full bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-500" onclick="addInvoiceLine(event)">
+                    + Ajouter une ligne
+                </button>
+            </div>
+
+            <!-- Obligatoire pour que Django gère les multiples formulaires -->
+            {{ items.management_form }}
+
+            <div id="invoice-items-container" class="grid gap-4 lg:grid-cols-3 overflow-y-auto pr-2">
+                {% for form in items %}
+                    <div class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm shadow-slate-100 formset-row">
+                        <div class="flex items-center justify-between">
+                            <p class="text-sm font-semibold uppercase tracking-[0.18em] text-slate-500 line-number">Ligne {{ forloop.counter }}</p>
+                            {% if not forloop.first %}
+                                <button type="button" class="text-xs font-semibold text-rose-600 transition hover:text-rose-700 hover:underline delete-button" onclick="deleteInvoiceLine(event)">
+                                    Supprimer
+                                </button>
+                            {% endif %}
+                        </div>
+                        <div class="mt-4 space-y-4">
+                            {% for field in form.visible_fields %}
+                                {% if field.name != 'DELETE' %}
+                                    <div>
+                                        <label for="{{ field.id_for_label }}" class="block text-sm font-semibold text-slate-700">{{ field.label }}</label>
+                                        {{ field }}
+                                        {% if field.errors %}
+                                            <p class="mt-2 text-sm font-medium text-rose-600">{{ field.errors }}</p>
+                                        {% endif %}
+                                    </div>
+                                {% else %}
+                                    <!-- Checkbox de suppression cachée générée par Django -->
+                                    <div class="hidden">
+                                        {{ field }}
+                                    </div>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+
+            <div class="flex items-center justify-end gap-3 border-t border-slate-200 pt-6">
+                <a href="{% url 'invoices:invoice-list' %}" class="rounded-full border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">Annuler</a>
+                <button type="submit" class="inline-flex items-center rounded-full bg-indigo-600 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-indigo-600/20 transition hover:bg-indigo-500 submit-button" id="submit-button">Générer la facture</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Modèle HTML caché utilisé par JS pour créer de nouvelles lignes -->
+    <div id="empty-form-template" class="hidden">
+        <div class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm shadow-slate-100 formset-row">
+            <div class="flex items-center justify-between">
+                <p class="text-sm font-semibold uppercase tracking-[0.18em] text-slate-500 line-number">Ligne X</p>
+                <button type="button" class="text-xs font-semibold text-rose-600 transition hover:text-rose-700 hover:underline delete-button" onclick="deleteInvoiceLine(event)">
+                    Supprimer
+                </button>
+            </div>
+            <div class="mt-4 space-y-4">
+                {% for field in items.empty_form.visible_fields %}
+                    {% if field.name != 'DELETE' %}
+                        <div>
+                            <label for="{{ field.id_for_label }}" class="block text-sm font-semibold text-slate-700">{{ field.label }}</label>
+                            {{ field }}
+                        </div>
+                    {% else %}
+                        <div class="hidden">
+                            {{ field }}
+                        </div>
+                    {% endif %}
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <script>
+    function updateLineNumbers() {
+        const rows = document.querySelectorAll('#invoice-items-container .formset-row');
+        let counter = 1;
+        rows.forEach(row => {
+            // On ne compte que les lignes qui sont réellement visibles
+            if (row.style.display !== 'none') {
+                const lineNumEl = row.querySelector('.line-number');
+                if (lineNumEl) {
+                    lineNumEl.textContent = 'Ligne ' + counter;
+                    counter++;
+                }
+            }
+        });
+    }
+
+    function addInvoiceLine(event) {
+        event.preventDefault();
+        
+        const container = document.getElementById('invoice-items-container');
+        const totalFormsInput = document.querySelector('input[name$="-TOTAL_FORMS"]');
+        let totalForms = parseInt(totalFormsInput.value);
+
+        const emptyFormHtml = document.getElementById('empty-form-template').innerHTML;
+        const newFormHtml = emptyFormHtml.replace(/__prefix__/g, totalForms);
+
+        const tempDiv = document.createElement('div');
+        tempDiv.innerHTML = newFormHtml;
+        const newRow = tempDiv.firstElementChild;
+
+        container.appendChild(newRow);
+        totalFormsInput.value = totalForms + 1;
+
+        updateLineNumbers();
+    }
+
+    function deleteInvoiceLine(event) {
+        event.preventDefault();
+        
+        const button = event.currentTarget;
+        const row = button.closest('.formset-row');
+        const deleteCheckbox = row.querySelector('input[type="checkbox"][name$="-DELETE"]');
+
+        if (deleteCheckbox) {
+            deleteCheckbox.checked = true;
+            row.style.display = 'none';
+            
+            const inputs = row.querySelectorAll('input, select, textarea');
+            inputs.forEach(input => input.removeAttribute('required'));
+        } else {
+            row.remove();
+        }
+
+        updateLineNumbers();
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        const deleteCheckboxes = document.querySelectorAll('#invoice-items-container input[type="checkbox"][name$="-DELETE"]:checked');
+        
+        deleteCheckboxes.forEach(checkbox => {
+            const row = checkbox.closest('.formset-row');
+            if (row) {
+                row.style.display = 'none';
+                const inputs = row.querySelectorAll('input, select, textarea');
+                inputs.forEach(input => input.removeAttribute('required'));
+            }
+        });
+        
+        updateLineNumbers();
+    });
+</script>
 {% endblock %}

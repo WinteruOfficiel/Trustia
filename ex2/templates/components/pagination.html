@@ -1,15 +1,15 @@
 {% if is_paginated %}
-<div style="margin-top: 20px; text-align: center;">
+<nav class="mt-8 flex items-center justify-center gap-3 text-sm" aria-label="Pagination">
     {% if page_obj.has_previous %}
-        <a href="?page=1">&laquo; Première</a> |
-        <a href="?page={{ page_obj.previous_page_number }}">Précédente</a> |
+        <a class="inline-flex items-center rounded-full border border-slate-300 bg-white px-4 py-2 font-medium text-slate-700 shadow-sm transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700" href="?page=1">&laquo; Première</a>
+        <a class="inline-flex items-center rounded-full border border-slate-300 bg-white px-4 py-2 font-medium text-slate-700 shadow-sm transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700" href="?page={{ page_obj.previous_page_number }}">Précédente</a>
     {% endif %}
 
-    <span>Page {{ page_obj.number }} sur {{ page_obj.paginator.num_pages }}</span>
+    <span class="rounded-full bg-slate-900 px-4 py-2 font-semibold text-white shadow-sm">Page {{ page_obj.number }} sur {{ page_obj.paginator.num_pages }}</span>
 
     {% if page_obj.has_next %}
-        | <a href="?page={{ page_obj.next_page_number }}">Suivante</a> |
-        <a href="?page={{ page_obj.paginator.num_pages }}">Dernière &raquo;</a>
+        <a class="inline-flex items-center rounded-full border border-slate-300 bg-white px-4 py-2 font-medium text-slate-700 shadow-sm transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700" href="?page={{ page_obj.next_page_number }}">Suivante</a>
+        <a class="inline-flex items-center rounded-full border border-slate-300 bg-white px-4 py-2 font-medium text-slate-700 shadow-sm transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700" href="?page={{ page_obj.paginator.num_pages }}">Dernière &raquo;</a>
     {% endif %}
-</div>
+</nav>
 {% endif %}
